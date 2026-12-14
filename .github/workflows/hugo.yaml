@@ -47,6 +47,10 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+          # content/NC3 (onero/CTF-NC3) is a private submodule, so the default
+          # GITHUB_TOKEN can't read it. Use a PAT with read access to that repo;
+          # checkout persists these creds, so the --remote update below reuses them.
+          token: ${{ secrets.SUBMODULE_PAT }}
       - name: Update content submodules (theme stays pinned to the committed commit)
         run: |
           git submodule update --init --recursive
