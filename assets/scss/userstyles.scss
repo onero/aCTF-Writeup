@@ -58,6 +58,34 @@
 }
 
 // ==========================================
+// Category sub-headings on the write-up listing (list.html)
+// ==========================================
+// The listing is segmented by year (theme's .post-year, kept on the left), and within
+// each year the posts are grouped by category. The category headings live in the right
+// column (.posts-by-category) as a sub-level below the year, so they're deliberately
+// smaller than the year label.
+.posts-group .posts-by-category {
+  flex-grow: 1;
+}
+
+.posts-group .post-category {
+  margin: 0 0 0.35em;
+  font-size: 1.15em;
+  @include dimmed;
+
+  // Space successive category blocks apart within the same year.
+  & ~ .post-category {
+    margin-top: 1.15em;
+  }
+}
+
+@media (max-width: 760px) {
+  .posts-group .post-category {
+    font-size: 1.1em;
+  }
+}
+
+// ==========================================
 // Read time / word count under a write-up title
 // ==========================================
 .post-readtime {

@@ -6,24 +6,48 @@
     {{ .Content }}
   </div>
   {{- end }}
+  {{/* Segment by YEAR first (newest year first), then within each year group the posts by
+       category in a fixed, curated order (warmup first, finale last); any category not in
+       that list falls to the end alphabetically so nothing is dropped. Posts within a
+       category are newest-first. A post with more than one category appears under each of
+       them. Categories come from each write-up's `categories = ['X']` TOML front matter (a
+       slice, which is why GroupByParam cannot be used here). */}}
+  {{- $order := slice "Kom godt i gang" "Web" "Pwn" "Reversing" "Crypto" "Forensics" "Malware" "OSINT" "Boot2Root" "Blockchain" "Misc" "Det store nissehack" }}
   {{- range .Data.Pages.GroupByDate "2006" }}
+  {{- if eq .Key "0001" }}{{- continue }}{{- end }}{{/* skip Hugo's zero-date bucket (dateless/section nodes) */}}
+  {{- $year := .Key }}
+  {{- $yearPages := .Pages }}
   <div class="posts-group">
-    <div class="post-year" id="{{ .Key }}">{{ .Key }}</div>
-    <ul class="posts-list">
-      {{- range .Pages }}
-      <li class="post-item">
-        <a href="{{.Permalink}}">
-          <span class="post-title">
-            {{- if .Params.categories }}
-            {{ index .Params.categories 0 }}:
-            {{- end }}
-            {{ .Title }}
-          </span>
-          <span class="post-day">{{ .Date.Format .Site.Params.dateformShort }}</span>
-        </a>
-      </li>
+    <div class="post-year" id="{{ $year }}">{{ $year }}</div>
+    <div class="posts-by-category">
+      {{- $cats := slice }}
+      {{- range $yearPages }}
+        {{- range .Params.categories }}
+          {{- $cats = $cats | append . }}
+        {{- end }}
       {{- end }}
-    </ul>
+      {{- $present := ($cats | uniq) }}
+      {{- $ordered := slice }}
+      {{- range $order }}
+        {{- if in $present . }}{{- $ordered = $ordered | append . }}{{- end }}
+      {{- end }}
+      {{- range ($present | sort) }}
+        {{- if not (in $order .) }}{{- $ordered = $ordered | append . }}{{- end }}
+      {{- end }}
+      {{- range $cat := $ordered }}
+      <div class="post-category" id="{{ $year }}-{{ $cat | urlize }}">{{ $cat }}</div>
+      <ul class="posts-list">
+        {{- range (where $yearPages "Params.categories" "intersect" (slice $cat)).ByDate.Reverse }}
+        <li class="post-item">
+          <a href="{{ .Permalink }}">
+            <span class="post-title">{{ .Title }}</span>
+            <span class="post-day">{{ .Date.Format .Site.Params.dateformShort }}</span>
+          </a>
+        </li>
+        {{- end }}
+      </ul>
+      {{- end }}
+    </div>
   </div>
   {{- end }}
 </main>
